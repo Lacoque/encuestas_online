@@ -20,8 +20,20 @@
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1578197793286246');
-  fbq('track', 'PageView');
-  fbq('track', 'Lead');
+    (function () {
+    var d = {};
+    try { d = JSON.parse(sessionStorage.getItem('agora_px') || '{}') || {}; } catch (e) {}
+    // si SurveyMonkey puede pasar las variables en la URL de retorno, esas mandan
+    var q = new URLSearchParams(location.search), m = ['c','a','o','u','p'],
+        k = ['campo','adset','ola','ubicacion','pieza'];
+    for (var i = 0; i < m.length; i++) {
+      var v = q.get(m[i]);
+      if (v) d[k[i]] = String(v).replace(/[^\w.:-]/g, '').slice(0, 64);
+    }
+    fbq('track', 'PageView');
+    fbq('track', 'Lead', d);
+    try { sessionStorage.removeItem('agora_px'); } catch (e) {}
+  })();
   </script>
   <noscript><img height="1" width="1" style="display:none"
   src="https://www.facebook.com/tr?id=1578197793286246&ev=PageView&noscript=1"

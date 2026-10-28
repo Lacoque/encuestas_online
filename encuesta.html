@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-MHTPMBDP');</script>
+  <!-- End Google Tag Manager -->
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Encuesta</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- preconectar SurveyMonkey: DNS+TCP+SSL antes de que arranque el widget -->
+  <link rel="preconnect" href="https://widget.surveymonkey.com" />
+  <link rel="preconnect" href="https://www.surveymonkey.com" />
+  <link rel="dns-prefetch" href="https://widget.surveymonkey.com" />
+
+<!-- ════════════════════════════════════════════════════════════════════
+     LOS CAMPOS. Esto es lo único que se edita para agregar un campo.
+     Se saca de SurveyMonkey: Recopilar respuestas > Insertar en sitio web.
+     Del snippet que te da, copiá SOLO el nombre del archivo .js.
+     El 'nombre' es para la pestaña del navegador.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+  var CAMPOS = {
+
+    // campo de prueba, encuesta de descarte (423471628)
+    PRUEBA: {
+      nombre: "Encuesta de prueba",
+      widget: "tRaiETqnLgj758hTBazgdxG4BYR8r7xXFgQ1FpKsw5DdnuAY_2BAtqNTQ_2Bgr1yeBZR.js"
+    }
+
+    // así se agrega uno nuevo (acordate de la coma de arriba):
+    // ,NLD: { nombre: "Nuevo Laredo", widget: "tRaiETqn....js" }
+
+  };
+</script>
+
+  <!-- Meta Pixel + variables de campaña -->
+<script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+
+  // ── c=campo · a=conjunto · o=ola · u=ubicación · p=pieza ──
+  // Si Meta no resuelve una macro, llega literal ("{{adset.id}}"). Eso NO es un dato y se
+  // descarta: si se mandara limpio ("adset.id") la atribución parecería buena sin serlo.
+  var AG = (function () {
+    var q = new URLSearchParams(location.search);
+    function limpia(v) {
+      if (v === null || v === undefined) return '';
+      var s = String(v);
+      if (s.indexOf('{') !== -1 || s.indexOf('}') !== -1) return '';
+      if (/^(adset|campaign|ad|placement|site_source_name)([._]|$)/i.test(s)) return '';
+      return s.replace(/[^\w.:-]/g, '').slice(0, 64);
+    }
+    var d = {
+      campo:     (q.get('c') || '').toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 24),
+      adset:     limpia(q.get('a')),
+      ola:       limpia(q.get('o')),
+      ubicacion: limpia(q.get('u')),
+      pieza:     limpia(q.get('p'))
+    };
+    d.bot = /bot|crawl|spider|scraper|curl|wget|headless|lighthouse/i
+              .test(navigator.userAgent) ? 1 : 0;
+    try { sessionStorage.setItem('agora_px', JSON.stringify(d)); } catch (e) {}
+    return d;
+  })();
+
+  fbq('init', '1578197793286246');
+  if (!AG.bot) {
+    fbq('track', 'PageView');
+    fbq('trackCustom', 'EncuestaAbierta', AG);
+  }
+
+  // el título dice de qué campo es
+  (function () {
+    var c = Object.prototype.hasOwnProperty.call(CAMPOS, AG.campo) ? CAMPOS[AG.campo] : null;
+    if (c && c.nombre) document.title = c.nombre;
+  })();
+</script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1578197793286246&ev=PageView&noscript=1" /></noscript>
+  <!-- fin Meta Pixel -->
+</head>
+
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MHTPMBDP"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <!-- HONEYPOT: los bots llenan esto, los humanos no lo ven -->
+  <div class="hp-field" aria-hidden="true">
+    <input type="text" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <header>
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+    </div>
+    <span class="brand">Encuesta</span>
+    <div class="badge">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Menos de 6 minutos
+    </div>
+  </header>
+
+  <main>
+    <div class="survey-embed" id="survey-embed"></div>
+  </main>
+
+<script>
+  // ── EL WIDGET: se arma con el campo que vino en la URL ──
+  // Solo se puede cargar un widget que esté en CAMPOS. Si el id viniera en la URL,
+  // cualquiera podría hacer que esta página inyecte un script de otro dominio.
+  (function () {
+    var tiene = AG.campo && Object.prototype.hasOwnProperty.call(CAMPOS, AG.campo);
+    var def = tiene ? CAMPOS[AG.campo] : null;
+
+    if (!def || !def.widget || def.widget.indexOf('PEGAR') === 0) {
+      document.getElementById('survey-embed').innerHTML =
+        '<p style="text-align:center;padding:32px 16px">No pudimos abrir la encuesta. ' +
+        'Probá de nuevo desde el aviso.</p>';
+      try { fbq('trackCustom', 'VisitaSinCampo', { campo: AG.campo || '(vacio)' }); } catch (e) {}
+      return;
+    }
+
+    window.SMCX = window.SMCX || [];
+    var s = document.createElement('script');
+    s.type = 'text/javascript';
+    s.async = true;
+    s.id = 'smcx-sdk';
+    s.src = 'https://widget.surveymonkey.com/collect/website/js/' + def.widget;
+    // adentro del div, como en la página vieja: el widget inline se dibuja donde está el script
+    document.getElementById('survey-embed').appendChild(s);
+  })();
+
+  // ── ANTI-BOT: marca, no borra ──
+  // Antes esto hacía document.body.innerHTML='' + window.stop(). Si acertaba, la persona
+  // veía una pantalla en blanco y el clic se contaba igual: perdíamos el caso sin saberlo.
+  // Ahora no se pierde a nadie: la visita queda marcada y el pixel no la cuenta.
+  (function () {
+    var hp = document.querySelector('input[name="website"]');
+    if (hp && hp.value !== '') {
+      try { fbq('trackCustom', 'VisitaDescartada', { motivo: 'honeypot' }); } catch (e) {}
+    }
+  })();
+
+  // ── FOOTER DE FEEDBACK: aparece a los 3 minutos ──
+  setTimeout(function () {
+    var style = document.createElement('style');
+    style.textContent =
+      '#fb{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d1e8da;' +
+      'padding:8px 16px;display:flex;align-items:center;gap:8px;z-index:100;' +
+      'animation:fbUp .4s ease both}' +
+      '@keyframes fbUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}' +
+      '#fb label{font-size:.75rem;color:#6b7280;white-space:nowrap;flex-shrink:0}' +
+      '#fb input{flex:1;border:1.5px solid #cde3d5;border-radius:8px;padding:6px 10px;' +
+      'font-size:.8rem;font-family:inherit;outline:none;min-width:0;background:#fafffe}' +
+      '#fb input:focus{border-color:#4aaa74}' +
+      '#fb .fb-send{background:#2d7a4f;color:#fff;border:none;border-radius:8px;' +
+      'padding:7px 14px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}' +
+      '#fb .fb-send:hover{background:#235f3d}' +
+      '#fb .fb-x{background:none;border:none;color:#6b7280;font-size:1.2rem;cursor:pointer;padding:2px 6px;line-height:1;flex-shrink:0}';
+    document.head.appendChild(style);
+
+    var bar = document.createElement('div');
+    bar.id = 'fb';
+    bar.innerHTML =
+      '<label>¿Comentarios?</label>' +
+      '<input type="text" id="fb-in" placeholder="Tu comentario nos ayuda a mejorar las próximas encuestas" maxlength="300" />' +
+      '<button class="fb-send" onclick="sendFB()">Enviar</button>' +
+      '<button class="fb-x" onclick="document.getElementById(\'fb\').remove()" aria-label="Cerrar">×</button>';
+    document.body.appendChild(bar);
+  }, 3 * 60 * 1000);
+
+  function sendFB() {
+    var text = (document.getElementById('fb-in') || {}).value;
+    if (!text || !text.trim()) return;
+    var btn = document.querySelector('#fb .fb-send');
+    btn.textContent = '…'; btn.disabled = true;
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        access_key: '250f2ba5-3631-483c-b5f8-09ea6d0475ba',
+        subject: 'Comentario encuesta - Agora' + (AG.campo ? ' - ' + AG.campo : ''),
+        message: text.trim(),
+        from_name: 'Encuesta Online'
+      })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var bar = document.getElementById('fb');
+      if (d.success && bar) {
+        bar.innerHTML = '<span style="font-size:.8rem;color:#2d7a4f;font-weight:600;margin:0 auto">✓ ¡Gracias por tu comentario!</span>';
+        setTimeout(function () { if (bar) bar.remove(); }, 3000);
+      }
+    })
+    .catch(function () { btn.textContent = 'Enviar'; btn.disabled = false; });
+  }
+</script>
+</body>
+</html>
