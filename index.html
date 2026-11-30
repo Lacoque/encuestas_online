@@ -1,203 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Panel de Encuestas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:wght@700&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --green:       #2d7a4f;
-      --green-light: #e8f5ee;
-      --green-mid:   #4aaa74;
-      --text:        #1a1a1a;
-      --muted:       #6b7280;
-      --white:       #ffffff;
-      --radius:      12px;
-    }
-
-    html, body {
-      min-height: 100%;
-      font-family: 'DM Sans', sans-serif;
-      background: var(--green-light);
-      color: var(--text);
-    }
-
-    header {
-      background: var(--white);
-      border-bottom: 1px solid #d1e8da;
-      padding: 18px 28px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .logo-icon {
-      width: 34px; height: 34px;
-      background: var(--green);
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .logo-icon svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-    .brand { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--green); }
-    .badge {
-      margin-left: auto;
-      background: var(--green-light);
-      color: var(--green);
-      font-size: .78rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
-
-    main {
-      max-width: 700px;
-      margin: 0 auto;
-      padding: 36px 20px 60px;
-    }
-
-    .section-title {
-      font-family: 'Fraunces', serif;
-      font-size: 1.4rem;
-      color: var(--green);
-      margin-bottom: 6px;
-    }
-    .section-sub {
-      font-size: .88rem;
-      color: var(--muted);
-      margin-bottom: 28px;
-    }
-
-    /* ── LISTA ── */
-    #lista {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .encuesta-card {
-      background: var(--white);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: 0 2px 10px rgba(45,122,79,0.07);
-      transition: box-shadow .2s;
-    }
-    .encuesta-card:hover { box-shadow: 0 4px 18px rgba(45,122,79,0.13); }
-
-    .card-info { flex: 1; }
-    .card-id {
-      font-size: .75rem;
-      font-weight: 600;
-      color: var(--green-mid);
-      text-transform: uppercase;
-      letter-spacing: .5px;
-      margin-bottom: 3px;
-    }
-    .card-desc {
-      font-size: .97rem;
-      font-weight: 500;
-      color: var(--text);
-    }
-
-    .card-btn {
-      flex-shrink: 0;
-      padding: 9px 18px;
-      background: var(--green);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: .88rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: background .2s;
-    }
-    .card-btn:hover { background: #235f3d; }
-    .card-btn svg { width: 14px; height: 14px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      font-size: .95rem;
-      padding: 40px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Abriendo la encuesta</title>
+<style>
+  :root { --fondo:#fff; --texto:#1a1a1a; --tenue:#6b7280; --verde:#2d7a4f; }
+  html,body { margin:0; height:100%; background:var(--fondo); color:var(--texto);
+    font-family:'DM Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .caja { height:100%; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:18px; padding:24px; text-align:center; }
+  .punto { width:34px; height:34px; border:3px solid #d1e8da; border-top-color:var(--verde);
+    border-radius:50%; animation:gira .9s linear infinite; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  p { margin:0; font-size:17px; }
+  small { color:var(--tenue); font-size:14px; }
+  a { color:var(--verde); }
+</style>
 </head>
 <body>
+<div class="caja">
+  <div class="punto" aria-hidden="true"></div>
+  <p>Abriendo la encuesta…</p>
+  <small id="manual" hidden>Si no se abre sola, <a id="link" href="#">tocá acá</a>.</small>
+</div>
 
-<header>
-  <div class="logo-icon">
-    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
-  </div>
-  <span class="brand">Panel de Encuestas</span>
-  <span class="badge" id="contador">0 encuestas</span>
-</header>
-
-<main>
-  <h1 class="section-title">Encuestas activas</h1>
-  <!-- <p class="section-sub"> Hacé clic en "Abrir" para ir a la encuesta.</p> -->
-  <div id="lista"></div>
-</main>
-
+<!-- Meta Pixel Code -->
 <script>
-  // ═══════════════════════════════════════════════════════════
-  // AGREGÁ O EDITÁ ENCUESTAS ACÁ — solo tocás este array
-  // Cada línea es una encuesta: { id, descripcion }
-  // El botón se genera solo automáticamente
-  // ═══════════════════════════════════════════════════════════
-  const encuestas = [
-    //{ id: "v1",  descripcion: "Bajo California v1" },
-   // { id: "v2",  descripcion: "Cordogra v2" },
-   // { id: "v3", descripcion: "cerrado" },
-    //{ id: "v4", descripcion: "cerrado" },
-    // { id: "v5", descripcion: " Venezuela v1" },
-     // { id: "gracias.html", descripcion: "pag final" }
-    // { id: "v7", descripcion: " Nuevo Leon v1" },
-    // { id: "v8", descripcion: " Nuevo Leon v2" }
-    //  { id: "v9", descripcion: " v1" },
-    // { id: "v10", descripcion: " v2" }
-  ];
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1578197793286246');
+(function () {
+  "use strict";
+  var BASE = "https://es.surveymonkey.com/r/";
+  var ESPERA = 300, TOPE = 1200;          // ms: se le da aire al pixel y despues se va igual
 
-  // ── Generación automática de cards ──.
-  const lista = document.getElementById('lista');
-  const contador = document.getElementById('contador');
-  const base = window.location.origin;
+  var q = new URLSearchParams(location.search);
 
-  contador.textContent = encuestas.length + (encuestas.length === 1 ? ' encuesta' : ' encuestas');
-
-  if (encuestas.length === 0) {
-    lista.innerHTML = '<p class="empty">No hay encuestas cargadas todavía.</p>';
-  } else {
-    encuestas.forEach(function(e) {
-      const url = base + '/encuesta-' + e.id;
-      const card = document.createElement('div');
-      card.className = 'encuesta-card';
-      card.innerHTML = `
-        <div class="card-info">
-          <div class="card-id">Encuesta ${e.id}</div>
-          <div class="card-desc">${e.descripcion}</div>
-        </div>
-        <a class="card-btn" href="${url}" target="_blank">
-          <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Abrir
-        </a>
-      `;
-      lista.appendChild(card);
-    });
+  // El collector decide el destino: se valida fuerte. Sin uno valido no se redirige a ningun lado.
+  var c = (q.get("c") || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{6,12}$/.test(c)) {
+    document.querySelector("p").textContent = "No pudimos abrir la encuesta.";
+    document.querySelector(".punto").style.display = "none";
+    return;
   }
-</script>
 
+  // Si Meta no resuelve una macro, llega literal ("{{adset.id}}"). Eso NO es un dato: se descarta,
+  // porque mandarlo limpio ("adset.id") haria parecer buena una atribucion que no lo es.
+  function limpia(v) {
+    if (v === null || v === undefined) return "";
+    var s = v.toString();
+    if (s.indexOf("{") !== -1 || s.indexOf("}") !== -1) return "";
+    if (/^(adset|campaign|ad|placement|site_source_name)([._]|$)/i.test(s)) return "";
+    return s.replace(/[^\w.:-]/g, "").slice(0, 64);
+  }
+  var v = { a: limpia(q.get("a")), o: limpia(q.get("o")),
+            u: limpia(q.get("u")), p: limpia(q.get("p")) };
+
+  // El destino: el collector de enlace de siempre, con las variables puestas.
+  var destino = new URL(BASE + c);
+  Object.keys(v).forEach(function (k) { if (v[k]) destino.searchParams.set(k, v[k]); });
+
+  // Se guarda con la MISMA clave y la MISMA forma que lee /gracias, o el evento del caso sale vacio.
+  try {
+    sessionStorage.setItem("agora_px", JSON.stringify({
+      campo: c, adset: v.a, ola: v.o, ubicacion: v.u, pieza: v.p
+    }));
+  } catch (e) {}
+
+  // El fbclid viene en la URL de esta pagina (Meta lo agrega al clic) y el pixel lo guarda solo
+  // en la cookie _fbc de este dominio: es lo que despues le permite casar el caso con el clic.
+  // No se sanea ni se reenvia a SurveyMonkey: tiene que existir ACA, y aca ya esta.
+  var fbclid = q.get("fbclid") || "";
+
+  fbq('track', 'PageView');
+  fbq('track', 'ViewContent', { campo: c, adset: v.a, ola: v.o, ubicacion: v.u, pieza: v.p,
+                                con_fbclid: fbclid ? 1 : 0 });
+
+  var fuiste = false;
+  function ir() { if (fuiste) return; fuiste = true; location.replace(destino.toString()); }
+  document.getElementById("link").href = destino.toString();
+  setTimeout(function () { document.getElementById("manual").hidden = false; }, 1000);
+  setTimeout(ir, ESPERA);
+  setTimeout(ir, TOPE);
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1578197793286246&ev=PageView&noscript=1" /></noscript>
+<!-- End Meta Pixel Code -->
+<noscript>
+  <p style="text-align:center">Necesitás tener JavaScript activado para abrir la encuesta.</p>
+</noscript>
 </body>
 </html>
