@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://connect.facebook.net" crossorigin>
+<link rel="dns-prefetch" href="https://www.facebook.com">
 <title>Abriendo la encuesta</title>
 <style>
   :root { --fondo:#fff; --texto:#1a1a1a; --tenue:#6b7280; --verde:#2d7a4f; }
@@ -28,68 +30,93 @@
 
 <!-- Meta Pixel Code -->
 <script>
+var PIXEL = '1578197793286246';
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
 if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
 n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
+t.src=v;t.onload=function(){window.__pixelListo=true;};
+s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1578197793286246');
+
+fbq('init', PIXEL);
+
+// 1) SE RECONOCE A TODO EL QUE ENTRA, haya o no collector valido. Va primero y fuera de todo
+//    chequeo: es lo que alimenta el publico de «entro al sitio».
+fbq('track', 'PageView');
+
 (function () {
   "use strict";
   var BASE = "https://es.surveymonkey.com/r/";
-  var ESPERA = 300, TOPE = 1200;          // ms: se le da aire al pixel y despues se va igual
+  var TOPE = 2500;                         // ms: tope duro, pase lo que pase se va
 
   var q = new URLSearchParams(location.search);
 
-  // El collector decide el destino: se valida fuerte. Sin uno valido no se redirige a ningun lado.
-  var c = (q.get("c") || "").trim().toUpperCase();
-  if (!/^[A-Z0-9]{6,12}$/.test(c)) {
-    document.querySelector("p").textContent = "No pudimos abrir la encuesta.";
-    document.querySelector(".punto").style.display = "none";
-    return;
-  }
-
-  // Si Meta no resuelve una macro, llega literal ("{{adset.id}}"). Eso NO es un dato: se descarta,
-  // porque mandarlo limpio ("adset.id") haria parecer buena una atribucion que no lo es.
   function limpia(v) {
     if (v === null || v === undefined) return "";
     var s = v.toString();
-    if (s.indexOf("{") !== -1 || s.indexOf("}") !== -1) return "";
+    if (s.indexOf("{") !== -1 || s.indexOf("}") !== -1) return "";   // macro sin resolver: no es dato
     if (/^(adset|campaign|ad|placement|site_source_name)([._]|$)/i.test(s)) return "";
     return s.replace(/[^\w.:-]/g, "").slice(0, 64);
   }
+
+  var c = (q.get("c") || "").trim().toUpperCase();
   var v = { a: limpia(q.get("a")), o: limpia(q.get("o")),
             u: limpia(q.get("u")), p: limpia(q.get("p")) };
+  var datos = { campo: c, adset: v.a, ola: v.o, ubicacion: v.u, pieza: v.p };
+  var idEvento = (c || "na") + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
 
-  // El destino: el collector de enlace de siempre, con las variables puestas.
+  // 2) EL EVENTO SE MANDA POR DOS CAMINOS, con el mismo event_id para que Meta lo cuente una vez.
+  //    El de la imagen NO depende de que haya cargado fbevents.js: sale al instante. Es el que
+  //    salva al que tiene la conexion lenta, que si no quedaria afuera de todos los publicos.
+  function porImagen(evento) {
+    var u = "https://www.facebook.com/tr?id=" + encodeURIComponent(PIXEL) +
+            "&ev=" + encodeURIComponent(evento) + "&event_id=" + encodeURIComponent(idEvento) + "&noscript=1";
+    Object.keys(datos).forEach(function (k) {
+      if (datos[k]) u += "&cd[" + k + "]=" + encodeURIComponent(datos[k]);
+    });
+    var img = new Image(1, 1); img.src = u; window.__beacon = img;   // referencia viva al redirigir
+  }
+
+  // El fbclid llega en la URL de ESTA pagina (Meta lo agrega al clic) y el pixel lo guarda en la
+  // cookie _fbc de este dominio: es lo que despues permite casar el caso con el clic del anuncio.
+  var fbclid = q.get("fbclid") || "";
+  datos.con_fbclid = fbclid ? 1 : 0;
+
+  porImagen('PageView');
+
+  if (!/^[A-Z0-9]{6,12}$/.test(c)) {        // sin collector valido no se redirige a ningun lado
+    document.querySelector("p").textContent = "No pudimos abrir la encuesta.";
+    document.querySelector(".punto").style.display = "none";
+    return;                                 // el PageView de arriba ya salio igual
+  }
+
+  fbq('track', 'ViewContent', datos, { eventID: idEvento });
+  porImagen('ViewContent');
+
   var destino = new URL(BASE + c);
   Object.keys(v).forEach(function (k) { if (v[k]) destino.searchParams.set(k, v[k]); });
 
-  // Se guarda con la MISMA clave y la MISMA forma que lee /gracias, o el evento del caso sale vacio.
   try {
     sessionStorage.setItem("agora_px", JSON.stringify({
       campo: c, adset: v.a, ola: v.o, ubicacion: v.u, pieza: v.p
     }));
   } catch (e) {}
 
-  // El fbclid viene en la URL de esta pagina (Meta lo agrega al clic) y el pixel lo guarda solo
-  // en la cookie _fbc de este dominio: es lo que despues le permite casar el caso con el clic.
-  // No se sanea ni se reenvia a SurveyMonkey: tiene que existir ACA, y aca ya esta.
-  var fbclid = q.get("fbclid") || "";
-
-  fbq('track', 'PageView');
-  fbq('track', 'ViewContent', { campo: c, adset: v.a, ola: v.o, ubicacion: v.u, pieza: v.p,
-                                con_fbclid: fbclid ? 1 : 0 });
-
-  var fuiste = false;
+  // 3) NO SE REDIRIGE A CIEGAS A LOS 300 ms: se espera a que el pixel haya cargado y se le da un
+  //    respiro para despachar. Con tope duro, asi una caida de Facebook no traba la encuesta.
+  var fuiste = false, t0 = Date.now();
   function ir() { if (fuiste) return; fuiste = true; location.replace(destino.toString()); }
+  function cuandoListo() {
+    if (fuiste) return;
+    if (window.__pixelListo || Date.now() - t0 > TOPE) { setTimeout(ir, 120); return; }
+    setTimeout(cuandoListo, 60);
+  }
   document.getElementById("link").href = destino.toString();
-  setTimeout(function () { document.getElementById("manual").hidden = false; }, 1000);
-  setTimeout(ir, ESPERA);
-  setTimeout(ir, TOPE);
+  setTimeout(function () { document.getElementById("manual").hidden = false; }, 1200);
+  cuandoListo();
+  setTimeout(ir, TOPE + 400);
 })();
 </script>
 <noscript><img height="1" width="1" style="display:none"
