@@ -15,7 +15,7 @@
  * Verificacion sin entrar a Meta:  /ir?c=...&debug=1  devuelve lo que contesto Meta.
  */
 
-const PIXEL = '1578197793286246';          // Pixel Encuestas Agora (NUNCA el de Jiz)
+const PIXEL = '1578197793286246';          // Pixel Encuestas Ago
 const BASE  = 'https://es.surveymonkey.com/r/';
 const API   = 'https://graph.facebook.com/v21.0';
 
