@@ -15,7 +15,7 @@
  * Verificacion sin entrar a Meta:  /ir?c=...&debug=1  devuelve lo que contesto Meta.
  */
 
-const PIXEL = '1578197793286246';          // Pixel Encuestas Ago
+const PIXEL = '1578197793286246';          // Pixel Encuestas Agora (NUNCA el de Jiz)
 const BASE  = 'https://es.surveymonkey.com/r/';
 const API   = 'https://graph.facebook.com/v21.0';
 
@@ -97,9 +97,19 @@ export async function onRequestGet(ctx) {
   // ── modo verificacion: no redirige, cuenta que contesto Meta ──
   if (debug) {
     const res = await mandar();
-    return new Response(JSON.stringify({ destino: destino.toString(), evento_id: idEvento,
-                                         meta: res }, null, 2),
-                        { headers: { 'content-type': 'application/json; charset=utf-8' } });
+    // Solo los NOMBRES de las variables que ve Cloudflare. Nunca los valores: un token no se
+    // imprime jamas, ni en un diagnostico.
+    const nombres = Object.keys(ctx.env || {}).sort();
+    const tok = ctx.env.META_CAPI_TOKEN || '';
+    return new Response(JSON.stringify({
+      destino: destino.toString(),
+      evento_id: idEvento,
+      variables_que_ve_cloudflare: nombres,
+      token: tok ? { presente: true, largo: tok.length,
+                     empieza_bien: tok.startsWith('EAA'),
+                     tiene_espacios: tok !== tok.trim() } : { presente: false },
+      meta: res,
+    }, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
   }
 
   // ── el camino real: primero se responde, despues se manda el evento ──
