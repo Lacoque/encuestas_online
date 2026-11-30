@@ -79,8 +79,18 @@ export async function onRequestGet(ctx) {
     }],
   };
 
+  // El token puede venir de dos lados: como variable de entorno (texto) o como binding del
+  // Secrets Store, que no es un texto sino un objeto del que hay que pedirlo con .get().
+  const leerToken = async () => {
+    const t = ctx.env.META_CAPI_TOKEN;
+    if (!t) return '';
+    if (typeof t === 'string') return t.trim();
+    if (typeof t.get === 'function') { try { return String(await t.get()).trim(); } catch (e) { return ''; } }
+    return '';
+  };
+
   const mandar = async () => {
-    const token = ctx.env.META_CAPI_TOKEN;
+    const token = await leerToken();
     if (!token) return { error: 'falta META_CAPI_TOKEN en Cloudflare' };
     try {
       const r = await fetch(`${API}/${PIXEL}/events?access_token=${encodeURIComponent(token)}`, {
@@ -100,14 +110,19 @@ export async function onRequestGet(ctx) {
     // Solo los NOMBRES de las variables que ve Cloudflare. Nunca los valores: un token no se
     // imprime jamas, ni en un diagnostico.
     const nombres = Object.keys(ctx.env || {}).sort();
-    const tok = ctx.env.META_CAPI_TOKEN || '';
+    const crudo = ctx.env.META_CAPI_TOKEN;
+    const tok = await leerToken();
     return new Response(JSON.stringify({
       destino: destino.toString(),
       evento_id: idEvento,
       variables_que_ve_cloudflare: nombres,
-      token: tok ? { presente: true, largo: tok.length,
-                     empieza_bien: tok.startsWith('EAA'),
-                     tiene_espacios: tok !== tok.trim() } : { presente: false },
+      token: {
+        nombre_existe: 'META_CAPI_TOKEN' in (ctx.env || {}),
+        tipo: crudo === undefined ? 'no existe' : (typeof crudo === 'string' ? 'texto' : 'objeto/binding'),
+        vacio_al_leer: !tok,
+        largo: tok.length,
+        empieza_bien: tok.startsWith('EAA'),
+      },
       meta: res,
     }, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
   }
