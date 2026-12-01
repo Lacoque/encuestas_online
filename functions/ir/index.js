@@ -81,11 +81,22 @@ export async function onRequestGet(ctx) {
 
   // El token puede venir de dos lados: como variable de entorno (texto) o como binding del
   // Secrets Store, que no es un texto sino un objeto del que hay que pedirlo con .get().
-  const leerToken = async () => {
-    const t = ctx.env.META_CAPI_TOKEN;
+  // Se prueban varios nombres: si uno queda vacio por el panel, otro sirve igual.
+  const NOMBRES_TOKEN = ['META_CAPI_TOKEN', 'META_TOKEN', 'CAPI_TOKEN', 'TOKEN_META'];
+
+  const leerUno = async (nombre) => {
+    const t = ctx.env[nombre];
     if (!t) return '';
     if (typeof t === 'string') return t.trim();
     if (typeof t.get === 'function') { try { return String(await t.get()).trim(); } catch (e) { return ''; } }
+    return '';
+  };
+
+  const leerToken = async () => {
+    for (const n of NOMBRES_TOKEN) {
+      const v = await leerUno(n);
+      if (v) return v;
+    }
     return '';
   };
 
@@ -110,19 +121,28 @@ export async function onRequestGet(ctx) {
     // Solo los NOMBRES de las variables que ve Cloudflare. Nunca los valores: un token no se
     // imprime jamas, ni en un diagnostico.
     const nombres = Object.keys(ctx.env || {}).sort();
-    const crudo = ctx.env.META_CAPI_TOKEN;
     const tok = await leerToken();
+    const candidatos = {};
+    for (const n of NOMBRES_TOKEN) {
+      const crudo = ctx.env[n];
+      const v = await leerUno(n);
+      candidatos[n] = {
+        existe: n in (ctx.env || {}),
+        tipo: crudo === undefined ? 'no existe' : (typeof crudo === 'string' ? 'texto' : 'objeto/binding'),
+        largo: v.length,
+        empieza_bien: v.startsWith('EAA'),
+      };
+    }
     return new Response(JSON.stringify({
       destino: destino.toString(),
       evento_id: idEvento,
-      variables_que_ve_cloudflare: nombres,
-      token: {
-        nombre_existe: 'META_CAPI_TOKEN' in (ctx.env || {}),
-        tipo: crudo === undefined ? 'no existe' : (typeof crudo === 'string' ? 'texto' : 'objeto/binding'),
-        vacio_al_leer: !tok,
-        largo: tok.length,
-        empieza_bien: tok.startsWith('EAA'),
+      deploy: {
+        rama: ctx.env.CF_PAGES_BRANCH || '(sin dato)',
+        commit: String(ctx.env.CF_PAGES_COMMIT_SHA || '').slice(0, 7) || '(sin dato)',
       },
+      variables_que_ve_cloudflare: nombres,
+      token_usado: { vacio: !tok, largo: tok.length, empieza_bien: tok.startsWith('EAA') },
+      candidatos,
       meta: res,
     }, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8' } });
   }
