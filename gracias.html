@@ -20,19 +20,33 @@
   s.parentNode.insertBefore(t,s)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1578197793286246');
-    (function () {
-    var d = {};
-    try { d = JSON.parse(sessionStorage.getItem('agora_px') || '{}') || {}; } catch (e) {}
-    // si SurveyMonkey puede pasar las variables en la URL de retorno, esas mandan
-    var q = new URLSearchParams(location.search), m = ['c','a','o','u','p'],
-        k = ['campo','adset','ola','ubicacion','pieza'];
-    for (var i = 0; i < m.length; i++) {
-      var v = q.get(m[i]);
+  (function () {
+    // Las variables salen SOLO de la URL de retorno del collector. No hay memoria del
+    // navegador a proposito: con varios campos a la vez, una memoria vieja etiquetaria
+    // el completo con el campo equivocado (Salto contando como Republica Dominicana).
+    var q = new URLSearchParams(location.search),
+        m = ['c', 'a', 'o', 'u', 'p'],
+        k = ['campo', 'adset', 'ola', 'ubicacion', 'pieza'],
+        d = {}, i, v;
+    for (i = 0; i < m.length; i++) {
+      v = q.get(m[i]);
       if (v) d[k[i]] = String(v).replace(/[^\w.:-]/g, '').slice(0, 64);
     }
-    fbq('track', 'PageView');
-    fbq('track', 'Lead', d);
-    try { sessionStorage.removeItem('agora_px'); } catch (e) {}
+    // Si no vino el campo, se MARCA en vez de taparlo: asi se ve en Meta y se corrige.
+    if (!d.campo) d.sin_atribucion = 1;
+
+    // El mismo id que usa el servidor, para que Meta cuente UN evento y no dos. Si la
+    // Function no lo inyecto (pagina abierta a mano, o la Function caida), se genera aca.
+    var eid = '__EVENT_ID__';
+    if (eid.slice(0, 2) === '__') {
+      eid = 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    // Un bloqueador de publicidad no tiene que romper la pagina.
+    try {
+      fbq('track', 'PageView');
+      fbq('track', 'Lead', d, { eventID: eid });
+    } catch (e) {}
   })();
   </script>
   <noscript><img height="1" width="1" style="display:none"
